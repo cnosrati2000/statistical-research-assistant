@@ -221,3 +221,47 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+
+# Additional Python environments
+.venv/
+.python-version
+
+# Environment variables
+.env.*
+!.env.example
+
+# macOS
+.DS_Store
+
+# R
+.Rhistory
+.RData
+.Rproj.user/
+.Ruserdata
+
+# Local databases and vector stores
+*.db
+*.sqlite
+*.sqlite3
+vector_store/
+postgres_data/
+
+# Local datasets and uploaded files
+data/
+uploads/
+*.csv
+*.xlsx
+*.parquet
+*.rds
+
+# Local AI models
+*.gguf
+*.safetensors
+models/
+
+# Frontend dependencies and build output
+node_modules/
+dist/
+build/
+
