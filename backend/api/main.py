@@ -1,5 +1,9 @@
+
 from fastapi import FastAPI
 from pydantic import BaseModel, Field
+
+from backend.agents.research_assistant import ResearchAssistant
+from backend.llm.providers.factory import get_model_provider
 
 
 class ResearchQuestionRequest(BaseModel):
@@ -18,12 +22,18 @@ app = FastAPI(
 def health_check() -> dict[str, str]:
     return {"status": "ok"}
 
+
 @app.post("/research-questions")
-def submit_research_question(
-    request: ResearchQuestionRequest,
-) -> dict:
+def submit_research_question(request: ResearchQuestionRequest) -> dict[str, str]:
+    provider = get_model_provider()
+    assistant = ResearchAssistant(model_provider=provider)
+
+    analysis_plan = assistant.create_analysis_plan(
+        research_question=request.research_question,
+        dataset_columns=request.dataset_columns,
+    )
+
     return {
-        "message": "Research question received",
-        "research_question": request.research_question,
-        "dataset_columns": request.dataset_columns,
+        "message": "Analysis plan generated successfully",
+        "analysis_plan": analysis_plan,
     }
