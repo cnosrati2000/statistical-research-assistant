@@ -1,8 +1,17 @@
+
 from fastapi.testclient import TestClient
 
 from backend.api.main import app
 
+
 client = TestClient(app)
+
+
+class FakeProvider:
+    """A predictable provider for automated tests."""
+
+    def generate_response(self, prompt: str) -> str:
+        return "Mock analysis plan for testing."
 
 
 def test_health_check():
@@ -11,7 +20,13 @@ def test_health_check():
     assert response.status_code == 200
     assert response.json() == {"status": "ok"}
 
-def test_submit_research_question():
+
+def test_submit_research_question(monkeypatch):
+    monkeypatch.setattr(
+        "backend.api.main.get_model_provider",
+        lambda: FakeProvider(),
+    )
+
     payload = {
         "research_question": "Does age affect hypertension?",
         "dataset_columns": ["age", "hypertension", "sex"],
@@ -20,5 +35,18 @@ def test_submit_research_question():
     response = client.post("/research-questions", json=payload)
 
     assert response.status_code == 200
-    assert response.json()["research_question"] == payload["research_question"]
-    assert response.json()["dataset_columns"] == payload["dataset_columns"]
+    assert response.json() == {
+        "message": "Analysis plan generated successfully",
+        "analysis_plan": "Mock analysis plan for testing.",
+    }
+
+
+def test_invalid_research_question():
+    payload = {
+        "research_question": "Age?",
+        "dataset_columns": ["age"],
+    }
+
+    response = client.post("/research-questions", json=payload)
+
+    assert response.status_code == 422
