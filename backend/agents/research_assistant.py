@@ -1,3 +1,9 @@
+
+import json
+
+from pydantic import BaseModel, Field
+
+from backend.agents.schemas import AnalysisPlan
 from backend.llm.providers.base import ModelProvider
 
 
@@ -9,30 +15,38 @@ class ResearchAssistant:
         self,
         research_question: str,
         dataset_columns: list[str],
-    ) -> str:
+    ) -> AnalysisPlan:
+        schema = AnalysisPlan.model_json_schema()
+
         prompt = f"""
-        You are an educational statistical research assistant.
+You are an educational statistical research assistant.
 
-        Help a student develop a preliminary statistical analysis plan.
+Develop a preliminary statistical analysis plan for the student.
 
-        Research question:
-        {research_question}
+Research question:
+{research_question}
 
-        Available dataset columns:
-        {", ".join(dataset_columns)}
+Available dataset columns:
+{", ".join(dataset_columns)}
 
-        Provide:
-        1. Your understanding of the research question.
-        2. The outcome and explanatory variables you would need.
-        3. Potential statistical methods and why they may be appropriate.
-        4. Statistical assumptions that should be evaluated.
-        5. Additional information needed before selecting a final method.
+Return ONLY a valid JSON object matching this JSON schema:
+{json.dumps(schema, indent=2)}
 
-        Important:
-        - Do not invent information about the dataset.
-        - Clearly identify uncertainty and missing information.
-        - Do not execute statistical analyses.
-        - Explain concepts in a way a student can understand.
-        """
+Instructions:
+- Do not invent information about the dataset.
+- Clearly identify uncertainty and missing information.
+- Do not execute statistical analyses.
+- Explain concepts in student-friendly language.
+- Include appropriate statistical methods and their conditions.
+- Distinguish association from causation.
+- Do not assume a study design that has not been provided.
+- Do not include Markdown fences or text outside the JSON object.
+"""
 
-        return self.model_provider.generate_response(prompt)
+        response = self.model_provider.generate_response(prompt)
+
+        return AnalysisPlan.model_validate_json(response)
+
+class ResearchQuestionResponse(BaseModel):
+    message: str
+    analysis_plan: AnalysisPlan
