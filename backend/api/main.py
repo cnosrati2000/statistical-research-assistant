@@ -24,7 +24,7 @@ def health_check() -> dict[str, str]:
 
 
 @app.post("/research-questions")
-def submit_research_question(request: ResearchQuestionRequest) -> dict[str, str]:
+def submit_research_question(request: ResearchQuestionRequest) -> dict[str, object]:
     provider = get_model_provider()
     assistant = ResearchAssistant(model_provider=provider)
 
@@ -35,5 +35,5 @@ def submit_research_question(request: ResearchQuestionRequest) -> dict[str, str]
 
     return {
         "message": "Analysis plan generated successfully",
-        "analysis_plan": analysis_plan,
+        "analysis_plan": analysis_plan.model_dump(mode="json"),
     }
